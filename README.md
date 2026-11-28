@@ -1,71 +1,116 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# My Shop — Multi-Role E-Commerce Platform
 
-## Getting Started
+My Shop is a Next.js e-commerce application with role-specific workflows for buyers, sellers, admins, and super admins. It includes product catalog management, order assignment, and seller fulfillment workflows backed by a relational database.
 
-First, run the development server:
+**Repository:** https://github.com/Ridabatool512/my-shop  
+**Deployment:** https://my-shop-ten-sigma.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Key workflows
+
+### Buyer
+- Register and sign in through the public authentication flow.
+- Browse the product catalog populated from the database.
+- Explore product categories and product details.
+
+### Seller
+- Access a seller dashboard after authentication.
+- View only order assignments associated with the signed-in seller.
+- Pick up pending assignments and complete assigned work.
+
+### Admin
+- Use the staff-access flow to sign in with an administrator account.
+- Review orders and seller information.
+- Assign pending orders to eligible seller accounts.
+- Review the 20% profit calculation preview during assignment.
+
+### Super admin
+- Manage buyer, seller, and administrator directories.
+- Create managed admin accounts.
+- Review order-assignment activity.
+
+## Order assignment design
+
+The assignment workflow is designed around role and ownership checks:
+
+1. An admin selects a pending order and chooses a seller.
+2. The entered price is used to calculate a 20% profit preview.
+3. The API recalculates and persists the assignment values.
+4. Assignment creation and the order status transition to `ASSIGNED` are committed together in a database transaction.
+5. A seller can act only on assignments associated with their own account.
+
+Public registration is limited to buyer and seller roles. Admin accounts are created through the super-admin workflow rather than self-selected during signup.
+
+## Technology
+
+- **Application:** Next.js, React, TypeScript
+- **Database access:** Prisma ORM
+- **Database:** PostgreSQL (Neon)
+- **Authentication:** NextAuth-based authentication
+- **Deployment:** Vercel
+
+> Confirm the exact package versions and authentication configuration against the current lockfile and environment before reproducing the deployment.
+
+## Local development
+
+### Prerequisites
+
+- Node.js and npm
+- A PostgreSQL database
+- Git
+
+### 1. Clone the repository
+
+```powershell
+git clone https://github.com/Ridabatool512/my-shop.git
+cd my-shop
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Configure environment variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create a local `.env` file and configure the database connection and authentication secret required by the application. Keep credentials private and never commit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Typical configuration includes:
 
-## Admin orders and seller assignments
+```env
+DATABASE_URL="your_postgresql_connection_string"
+AUTH_SECRET="your_long_random_secret"
+```
 
-Buyers and sellers sign in at `/login`; Super Admins and their Admins use the
-unlinked `/staff-access` page and must
-select the matching account type. Credentials are checked against the user's
-bcrypt password hash and selected account category. Admin accounts must have
-been created by a Super Admin. Existing seeded Admin accounts without this
-creator record cannot use the Admin dashboard; create a managed Admin account
-from `/super-admin`. Configure `AUTH_SECRET` in the environment
-before deploying; keep it private and use a strong random value.
-New users can register as a buyer or seller at `/signup`; administrator roles
-cannot be selected during public registration.
+Use the variable names expected by the current Prisma and authentication configuration in the repository. If the project uses a separate direct database URL for migrations, configure that as well.
 
-In the Admin Orders Panel, select **Assign to Seller** on a pending order,
-choose a seller account, and enter the price. The form previews a 20% profit;
-the API recalculates and saves that amount along with the seller, order, and
-admin in `OrderAssignment`. Assignment creation and the order's transition to
-`ASSIGNED` are committed in one transaction. Only users with the `SELLER` role
-are accepted, and already-assigned orders cannot be assigned again.
+### 3. Apply the database schema
 
-Admins are redirected to `/admin`, sellers to `/seller`, and buyers to `/`.
-The Seller Dashboard lists only assignments linked to the signed-in seller.
-Sellers can pick pending assignments; the API verifies ownership and changes
-only that seller's pending assignment to `COMPLETE`.
-The `/admin` workspace provides only Orders and Sellers sections. The
-`/super-admin` workspace provides buyer, seller, and managed-admin directories,
-admin creation, and order assignment activity. Apply the schema migration with
-`npx prisma migrate deploy` before using admin creation.
+After configuring the database:
 
-The homepage catalog is populated by `npx prisma db seed`. The seed includes
-sample products in mobile accessories, electronics, kids products, fashion,
-TV/Android devices, gaming PCs, and PS5/accessories. Product prices are
-indicative PKR estimates, not live market quotes; verify and update them before
-using the catalog for actual sales.
+```powershell
+npx prisma migrate deploy
+```
 
-## Learn More
+### 4. Seed sample catalog data
 
-To learn more about Next.js, take a look at the following resources:
+```powershell
+npx prisma db seed
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The seed data includes example products across several catalog categories. Listed prices are illustrative PKR estimates, not live market prices.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 5. Start the development server
 
-## Deploy on Vercel
+```powershell
+npm run dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Open the local address printed by Next.js, typically `http://localhost:3000`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Important implementation notes
+
+- Admin accounts must be created through the super-admin workflow.
+- The application expects the database schema to be migrated before administrator creation and order assignment are used.
+- Keep database credentials and authentication secrets in environment variables.
+- Seed product prices are sample data and should be verified before any real commercial use.
+
+## Author
+
+**Rida Batool**  
+[GitHub](https://github.com/Ridabatool512) · [LinkedIn](https://www.linkedin.com/in/ridabatooldev/)
